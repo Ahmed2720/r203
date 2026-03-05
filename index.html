@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUT RT - R203 Revision Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.2);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --wrong: #ef4444;
+            --correct: #10b981;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 20px;
+        }
+
+        /* Dashboard Style */
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .badge {
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            line-height: 1.4;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.03);
+            border: 2px solid rgba(255,255,255,0.05);
+            padding: 18px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            background: rgba(255,255,255,0.07);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .option.selected-wrong {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--wrong);
+            color: var(--wrong);
+        }
+
+        .option.selected-correct {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--correct);
+            color: var(--correct);
+        }
+
+        .explanation-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #0f172a;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            display: none;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        button.btn-next {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            font-family: 'Poppins', sans-serif;
+            transition: opacity 0.2s;
+        }
+
+        button.btn-next:hover {
+            opacity: 0.9;
+        }
+
+        /* Results Screen */
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid var(--accent);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 30px;
+        }
+
+        .score-val { font-size: 3rem; font-weight: 700; }
+        .score-total { color: var(--text-muted); }
+
+        .btn-restart {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            padding: 12px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .btn-restart:hover {
+            background: var(--accent-glow);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="quiz-card" id="quiz-card">
+        <div class="header">
+            <div class="badge" id="category-badge">Réseau & Services</div>
+            <div id="q-counter" style="color: var(--text-muted); font-size: 0.9rem;">Question 1/50</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <h2 id="question-text">Chargement de la question...</h2>
+
+        <div class="options-grid" id="options-grid"></div>
+
+        <div class="explanation-box" id="explanation-box">
+            <strong>\uD83D\uDCA1 Explication :</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+
+        <div class="footer">
+            <button class="btn-next" id="btn-next" onclick="handleNext()">Question Suivante →</button>
+        </div>
+    </div>
+
+    <div class="quiz-card results-screen" id="results-screen">
+        <div class="badge">Bilan de l'examen</div>
+        <h1>Résultats Finaux</h1>
+        <div class="score-circle">
+            <div class="score-val" id="final-score">0</div>
+            <div class="score-total">/ 50</div>
+        </div>
+        <p id="result-comment" style="margin-bottom: 30px; color: var(--text-muted);"></p>
+        <button class="btn-restart" onclick="location.reload()">Recommencer l'entraînement</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // --- SERVICES & PAQUETS (1-5) ---
+        { q: "Quel outil bas-niveau est chargé d'installer les paquets en exécutant les scripts des fichiers .deb ?", o: ["apt-get", "apt-cache", "dpkg", "aptitude"], c: 2, e: "dpkg est l'outil qui installe les paquets à proprement parler en exécutant les .deb.", cat: "Généralités" },
+        { q: "Où sont stockées par défaut les archives .deb téléchargées par apt ?", o: ["/etc/apt/sources.list", "/var/cache/apt/archives", "/lib/systemd/", "/usr/bin/"], c: 1, e: "C'est dans /var/cache/apt/archives que les paquets sont gardés en cache.", cat: "Généralités" },
+        { q: "Quel démon remplace l'ancien 'init system V' pour gérer les services sur les Linux récents ?", o: ["cron", "sshd", "systemd", "apt"], c: 2, e: "systemd est le gestionnaire de services moderne, pilotable avec systemctl.", cat: "Services" },
+        { q: "Quelle commande affiche spécifiquement le temps de démarrage des différents services ?", o: ["systemctl status", "systemd-analyze blame", "journalctl -xe", "systemctl list-units"], c: 1, e: "systemd-analyze blame est très utile pour voir quel service ralentit le démarrage.", cat: "Services" },
+        { q: "Comment recharge-t-on la configuration d'un service (ex: apache2) sans couper les connexions en cours ?", o: ["systemctl stop", "systemctl reload", "systemctl restart", "systemctl enable"], c: 1, e: "reload permet de relire les fichiers de conf de manière transparente.", cat: "Services" },
+
+        // --- DHCP (6-15) ---
+        { q: "Sur quels ports UDP fonctionne le protocole DHCP ?", o: ["20 (serveur) et 21 (client)", "67 (serveur) et 68 (client)", "80 (serveur) et 443 (client)", "137 (serveur) et 138 (client)"], c: 1, e: "Le serveur écoute sur le port 67, le client sur le port 68.", cat: "DHCP" },
+        { q: "Quel protocole obsolète est l'ancêtre du DHCP (RFC 951) ?", o: ["DNS", "BOOTP", "RARP", "TFTP"], c: 1, e: "BOOTP (1985) permettait déjà de donner une IP et des infos de boot, DHCP en est l'évolution.", cat: "DHCP" },
+        { q: "Quel est le tout premier message envoyé par un client cherchant une IP (DORA) ?", o: ["DHCPOFFER", "DHCPREQUEST", "DHCPACK", "DHCPDISCOVER"], c: 3, e: "Le client envoie un DHCPDISCOVER en broadcast pour trouver un serveur.", cat: "DHCP" },
+        { q: "Dans le processus DORA, quel message du client est envoyé en Broadcast pour valider une offre ?", o: ["DHCPDISCOVER", "DHCPOFFER", "DHCPREQUEST", "DHCPACK"], c: 2, e: "Le DHCPREQUEST est en broadcast pour prévenir les autres serveurs potentiels que l'offre a été acceptée.", cat: "DHCP" },
+        { q: "Que représente le Timer T1 dans un bail DHCP ?", o: ["L'expiration totale", "Le moment du renouvellement (50%)", "Le moment du rebinding (87.5%)", "Le temps de boot"], c: 1, e: "T1 est le timer de renouvellement, fixé à 50% de la durée du bail.", cat: "DHCP" },
+        { q: "Que se passe-t-il au Timer T2 (87,5% du bail) si le serveur DHCP initial ne répond pas ?", o: ["L'IP est supprimée immédiatement", "Le client abandonne", "Le client passe en Rebinding (Broadcast général)", "Le client change d'adresse MAC"], c: 2, e: "À T2, le client panique et broadcast un DHCPREQUEST à tout le réseau.", cat: "DHCP" },
+        { q: "Quel paquet installe-t-on sur Debian pour avoir un serveur DHCP ?", o: ["dhcp-client", "isc-dhcp-server", "linux-dhcp", "dhcpd"], c: 1, e: "C'est le paquet isc-dhcp-server qui fournit le service.", cat: "DHCP" },
+        { q: "Sur un routeur Cisco, quelle commande active le relais DHCP ?", o: ["ip dhcp relay", "ip helper-address", "dhcp forward", "route dhcp"], c: 1, e: "ip helper-address permet au routeur de transformer le broadcast DHCP en unicast.", cat: "DHCP" },
+        { q: "Où se trouve l'historique des baux DHCP sur un client Linux ?", o: ["/var/lib/dhcp/dhclient.leases", "/etc/dhcp/leases", "/var/log/dhcp.log", "/etc/dhcpd.conf"], c: 0, e: "C'est dans ce fichier que l'on retrouve toutes les infos du bail.", cat: "DHCP" },
+        { q: "Que signifie un message DHCPNAK envoyé par le serveur ?", o: ["Le serveur valide l'IP", "Le serveur est indisponible", "Le serveur refuse ou indique une erreur sur l'IP demandée", "Le client a libéré son IP"], c: 2, e: "NAK = Negative Acknowledgment. Une erreur s'est produite.", cat: "DHCP" },
+
+        // --- NFS (16-20) ---
+        { q: "Quel est le fichier de configuration principal d'un serveur NFS ?", o: ["/etc/nfs.conf", "/etc/fstab", "/etc/samba/smb.conf", "/etc/exports"], c: 3, e: "C'est dans /etc/exports que l'on définit les dossiers à partager.", cat: "NFS" },
+        { q: "Sur NFS, quelle option de sécurité empêche un utilisateur root distant d'avoir les droits root sur le partage ?", o: ["no_root_squash", "root_squash", "all_squash", "anonuid"], c: 1, e: "root_squash force l'UID 0 (root) à être mappé sur nobody (UID 65534).", cat: "NFS" },
+        { q: "Comment vérifier les partages disponibles sur un serveur NFS (192.168.1.10) ?", o: ["showmount -e 192.168.1.10", "smbclient -L 192.168.1.10", "mount -l", "nfsstat"], c: 0, e: "showmount -e permet d'interroger les exports d'un serveur.", cat: "NFS" },
+        { q: "Quel outil/fichier est utilisé pour monter automatiquement un partage réseau au démarrage de Linux ?", o: ["/etc/mtab", "/etc/network/interfaces", "/etc/fstab", "systemctl mount"], c: 2, e: "/etc/fstab gère tous les montages persistants.", cat: "NFS" },
+        { q: "Lequel de ces OS est historiquement LE MOINS bien supporté nativement en tant que client NFS ?", o: ["Debian", "Ubuntu", "macOS", "Windows (Home)"], c: 3, e: "NFS est conçu pour Unix/Linux. Windows nécessite souvent des ajouts (sauf versions Pro/Entreprise).", cat: "NFS" },
+
+        // --- SAMBA / Active Directory (21-30) ---
+        { q: "Quel protocole est implémenté par Samba ?", o: ["NFS", "SMB/CIFS", "FTP", "RARP"], c: 1, e: "Samba implémente le protocole de partage SMB (Server Message Block) de Microsoft.", cat: "Samba" },
+        { q: "Samba s'appuie sur NetBIOS pour la résolution. Quelle est la taille d'un nom NetBIOS ?", o: ["8 octets", "16 octets", "32 octets", "128 octets"], c: 1, e: "Un nom NetBIOS fait 16 octets (15 pour le nom + 1 octet caché pour le type).", cat: "Samba" },
+        { q: "Quel est le rôle d'un Contrôleur de Domaine (DC) dans un réseau Windows/Samba ?", o: ["Gérer le cache des pages web", "Centraliser les utilisateurs, droits et machines", "Distribuer les adresses IP", "Protéger contre les virus"], c: 1, e: "Le DC centralise l'authentification et les GPO.", cat: "Active Directory" },
+        { q: "Qu'est-ce qu'une GPO ?", o: ["Group Policy Object (Règles et stratégies de groupe)", "Gateway Protocol Option", "General Public Output", "Graphical Proxy Operator"], c: 0, e: "Les GPO permettent d'appliquer des paramètres à des flottes de PC/Utilisateurs.", cat: "Active Directory" },
+        { q: "Quelle commande vérifie la validité du fichier smb.conf ?", o: ["smbstatus", "testparm", "pdbedit", "smbclient"], c: 1, e: "testparm signale les erreurs de syntaxe de votre configuration Samba.", cat: "Samba" },
+        { q: "Quelle section de smb.conf permet de configurer facilement les partages des répertoires personnels ?", o: ["[global]", "[printers]", "[public]", "[homes]"], c: 3, e: "La section [homes] est spéciale et crée un partage dynamique pour chaque utilisateur.", cat: "Samba" },
+        { q: "En Samba, à quoi correspond la variable '%U' dans smb.conf ?", o: ["L'adresse IP du client", "Le nom NetBIOS du serveur", "Le nom de l'utilisateur Unix", "La date système"], c: 2, e: "%U est remplacé dynamiquement par le nom de l'utilisateur connecté.", cat: "Samba" },
+        { q: "Quelle commande permet d'ajouter un mot de passe Samba à un utilisateur Unix ?", o: ["passwd", "smbpasswd -a", "useradd -s", "pdbedit -add"], c: 1, e: "smbpasswd -a [user] ajoute l'utilisateur à la base Samba.", cat: "Samba" },
+        { q: "Pour lister les partages Samba disponibles sur l'IP 192.168.1.2 depuis un client Linux, on tape :", o: ["showmount -e 192.168.1.2", "smbclient -L 192.168.1.2", "samba-list 192.168.1.2", "mount.cifs -L"], c: 1, e: "smbclient -L liste les partages accessibles.", cat: "Samba" },
+        { q: "Dans une architecture Active Directory, comment s'appelle le groupement de plusieurs domaines ?", o: ["Un Workgroup", "Un VLAN", "Une Arborescence (puis une Forêt)", "Un Cluster"], c: 2, e: "Des domaines forment des arborescences, qui forment une Forêt.", cat: "Active Directory" },
+
+        // --- FTP (31-35) ---
+        { q: "Quels ports sont utilisés par FTP ?", o: ["21 (Commandes) et 20 (Données)", "22 (Commandes) et 21 (Données)", "80 et 443", "67 et 68"], c: 0, e: "Port 21 pour initier les commandes, 20 pour le transfert de données (en actif).", cat: "FTP" },
+        { q: "Quel est le problème principal du FTP en mode 'Actif' ?", o: ["Il est lent", "Les données ne sont pas chiffrées", "Le serveur initie la connexion vers le client, ce qui bloque au pare-feu", "Il n'y a pas d'authentification"], c: 2, e: "C'est pour ça que le mode Passif a été inventé.", cat: "FTP" },
+        { q: "En mode FTP Passif (PASV), qui initie le canal de données ?", o: ["Le serveur", "Le routeur", "Le pare-feu", "Le client"], c: 3, e: "Le client demande le mode passif et initie lui-même la connexion de données.", cat: "FTP" },
+        { q: "A quoi correspond un code de réponse FTP en '2xx' (ex: 200) ?", o: ["Succès", "Erreur Client", "Redirection", "Erreur Serveur"], c: 0, e: "La famille des 200 indique que la commande a réussi.", cat: "FTP" },
+        { q: "Quel identifiant utilise-t-on pour un accès FTP public sans mot de passe spécifique ?", o: ["root", "admin", "anonymous", "guest"], c: 2, e: "Anonymous est le standard pour les FTP publics (souvent avec une adresse mail bidon en mdp).", cat: "FTP" },
+
+        // --- WEB (36-42) ---
+        { q: "En HTTP 1.1, quelle nouveauté a été introduite par rapport à 1.0 ?", o: ["Le chiffrement obligatoire", "Les méthodes GET et POST", "Les connexions persistantes (Keep-Alive)", "Le port 80"], c: 2, e: "Le Keep-Alive évite de ré-ouvrir une connexion TCP pour chaque image d'une page.", cat: "Web" },
+        { q: "Quelle particularité possède le HTTP 3.0 (QUIC) de Google ?", o: ["Il fonctionne en UDP et non plus en TCP", "Il n'y a plus de code 404", "Il supprime le HTML", "Il utilise le port 21"], c: 0, e: "HTTP 3.0 utilise UDP pour réduire drastiquement la latence.", cat: "Web" },
+        { q: "Quel code d'erreur HTTP signifie 'Forbidden' (Interdit) ?", o: ["301", "401", "403", "404"], c: 2, e: "403 = Le serveur a compris la requête mais refuse de l'exécuter.", cat: "Web" },
+        { q: "Comment s'appelle la technique sous Apache permettant d'héberger plusieurs sites sur la même IP ?", o: ["Le load-balancing", "Les Vhosts (Virtual Hosts)", "Le proxying", "Le DNS Split"], c: 1, e: "Les Vhosts permettent d'avoir site1.fr et site2.fr sur le même serveur Apache.", cat: "Web" },
+        { q: "Le protocole HTTP est dit 'sans état' (stateless). Qu'est-ce qui est utilisé pour maintenir une session ?", o: ["Les cookies", "Les adresses MAC", "Le port UDP", "Les requêtes ARP"], c: 0, e: "Les cookies sont renvoyés à chaque requête pour identifier l'utilisateur.", cat: "Web" },
+        { q: "Quel protocole de niveau inférieur encapsule HTTP pour former le HTTPS ?", o: ["SSH", "TLS (Transport Layer Security)", "IPSec", "PPP"], c: 1, e: "TLS (anciennement SSL) chiffre la communication HTTP.", cat: "Web" },
+        { q: "Dans Apache, quelle commande active un Vhost ?", o: ["apache-enable", "systemctl start", "a2ensite", "httpd -on"], c: 2, e: "a2ensite (Apache2 Enable Site) crée le lien symbolique.", cat: "Web" },
+
+        // --- PROXY & SSH (43-50) ---
+        { q: "Lequel de ces rôles N'EST PAS celui d'un Proxy HTTP (ex: Squid) ?", o: ["Gérer un cache pour accélérer le surf", "Filtrer les URL (Listes noires)", "Fournir des adresses IP dynamiques (DHCP)", "Authentifier les utilisateurs sortants"], c: 2, e: "Le DHCP est un service réseau totalement différent.", cat: "Proxy" },
+        { q: "Qu'est-ce qu'un 'Reverse Proxy' ?", o: ["Un proxy qui marche à l'envers sur le client", "Un serveur placé devant les serveurs Web internes pour les protéger", "Un VPN", "Un outil pour déchiffrer le HTTPS"], c: 1, e: "Le reverse proxy protège l'infrastructure de l'entreprise et répartit la charge.", cat: "Proxy" },
+        { q: "Quel port TCP est utilisé par défaut par le protocole SSH ?", o: ["21", "22", "23", "443"], c: 1, e: "SSH écoute sur le port 22.", cat: "SSH" },
+        { q: "SSH utilise la cryptographie asymétrique. Quel algorithme est souvent utilisé ?", o: ["AES", "DES", "MD5", "RSA"], c: 3, e: "RSA est l'algorithme asymétrique classique utilisé pour les clés SSH.", cat: "SSH" },
+        { q: "Quel est l'avantage de SSH sur Telnet ?", o: ["SSH est plus rapide", "SSH chiffre toutes les communications", "SSH fonctionne en UDP", "Telnet n'existe plus"], c: 1, e: "Telnet fait transiter les mots de passe en clair sur le réseau !", cat: "SSH" },
+        { q: "Dans SquidGuard, comment filtre-t-on efficacement l'accès au web ?", o: ["En tapant les URL une par une", "En utilisant des Blacklists (Listes noires thématiques)", "En bloquant le port 80", "En coupant le routeur"], c: 1, e: "Les blacklists (comme la liste de l'Université de Toulouse) sont massivement utilisées.", cat: "Proxy" },
+        { q: "Dans la configuration Squid, que signifie l'acronyme ACL ?", o: ["Active Connection Link", "Access Control List", "Apache Configuration Layer", "Asymmetric Cryptography List"], c: 1, e: "Les Access Control Lists définissent qui a le droit de faire quoi.", cat: "Proxy" },
+        { q: "Pour se connecter sans mot de passe en SSH, quelle commande copie notre clé publique sur le serveur ?", o: ["ssh-copy-id", "ssh-keygen", "scp key", "ssh-add"], c: 0, e: "ssh-copy-id place votre clé publique dans les authorized_keys du serveur.", cat: "SSH" }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    function initQuiz() {
+        showQuestion();
+    }
+
+    function showQuestion() {
+        answered = false;
+        const q = questions[currentIdx];
+        
+        document.getElementById('category-badge').innerText = q.cat;
+        document.getElementById('q-counter').innerText = `Question ${currentIdx + 1}/50`;
+        document.getElementById('question-text').innerText = q.q;
+        document.getElementById('progress-fill').style.width = `${((currentIdx) / 50) * 100}%`;
+        
+        document.getElementById('explanation-box').style.display = 'none';
+        document.getElementById('btn-next').style.display = 'none';
+
+        const grid = document.getElementById('options-grid');
+        grid.innerHTML = '';
+
+        q.o.forEach((opt, i) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => checkAnswer(i, div);
+            grid.appendChild(div);
+        });
+    }
+
+    function checkAnswer(idx, el) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentIdx];
+        const allOptions = document.querySelectorAll('.option');
+
+        if (idx === q.c) {
+            el.classList.add('selected-correct');
+            score++;
+        } else {
+            el.classList.add('selected-wrong');
+            allOptions[q.c].classList.add('selected-correct');
+        }
+
+        document.getElementById('explanation-text').innerText = q.e;
+        document.getElementById('explanation-box').style.display = 'block';
+        document.getElementById('btn-next').style.display = 'block';
+    }
+
+    function handleNext() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            showQuestion();
+        } else {
+            showFinalResults();
+        }
+    }
+
+    function showFinalResults() {
+        document.getElementById('quiz-card').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = score;
+
+        let comment = "";
+        if (score >= 45) comment = "\uD83D\uDD25 Major de promo ! Tu maîtrises les services réseaux parfaitement.";
+        else if (score >= 35) comment = "\uD83D\uDE80 Très solide ! Quelques détails à revoir sur les baux ou les RFC.";
+        else if (score >= 25) comment = "⚖️ Moyenne atteinte. Relis bien la fiche sur Samba et NFS.";
+        else comment = "\uD83D\uDE2C Attention, il faut retourner dans les CM. Les baux DHCP et les ports sont indispensables.";
+        
+        document.getElementById('result-comment').innerText = comment;
+    }
+
+    // Lancement avec gestion d'erreur au cas où le code est mal collé
+    window.onload = function() {
+        try {
+            initQuiz();
+        } catch (error) {
+            document.getElementById('question-text').innerHTML = "<span style='color: #ef4444;'>⚠️ Erreur détectée. Assure-toi d'avoir bien copié TOUT le code HTML !</span>";
+            console.error("Erreur lors de l'initialisation du quiz:", error);
+        }
+    };
+</script>
+</body>
+</html>
